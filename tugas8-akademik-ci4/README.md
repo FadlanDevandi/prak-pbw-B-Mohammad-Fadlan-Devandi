@@ -1,69 +1,93 @@
-# CodeIgniter 4 Application Starter
+# LAPORAN PRAKTIKUM
+# PEMROGRAMAN BERBASIS WEB
 
-## What is CodeIgniter?
+---
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+# TUGAS 8
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+Modul mahasiswa sederhana dengan CodeIgniter 4: daftar data, tambah, ubah, dan hapus, dengan validasi input memakai validation rules CI4.
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+## Daftar data
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+![Daftar data](ss/daftardata.png)
 
-## Installation & updates
+## Tambah data
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+![Tambah data 1](ss/tambahdata.png)
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+![Tambah data 2](ss/tambahdata2.png)
 
-## Setup
+## Validasi gagal Edit
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+![Edit 1](ss/gagaledit.png)
 
-## Important Change with index.php
+![Edit 2](ss/gagaledit2.png)
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+## Validasi Gagal hapus
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+![Gagal hapus](ss/gagalhapus.png)
 
-**Please** read the user guide for a better explanation of how CI4 works!
+Penyebabnya: tombol Hapus di view daftar Anda (`mahasiswa/index.php`) masih berupa link GET ke `mahasiswa/delete/11`, sedangkan route yang terdaftar adalah POST ke `mahasiswa/hapus/(:num)`. Karena URL dan metodenya tidak cocok, CodeIgniter menjawab 404.
 
-## Repository Management
+Perbaikan: di `app/Views/mahasiswa/index.php`, cari tombol Hapus yang lama, kira-kira seperti ini:
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+```php
+<a href="<?= base_url('mahasiswa/delete/' . $mhs['id']); ?>" class="btn btn-danger btn-sm">Hapus</a>
+```
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+Ganti dengan form POST (sama seperti di `dashboard.php`):
 
-## Server Requirements
+```php
+<form action="<?= base_url('mahasiswa/hapus/' . $mhs['id']); ?>"
+      method="post"
+      class="d-inline"
+      onsubmit="return confirm('Yakin ingin menghapus?')">
+    <?= csrf_field(); ?>
+    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+</form>
+```
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+Pastikan variabel loop di view Anda memang `$mhs` (sesuaikan kalau namanya lain).
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+Cek juga link Edit di view yang sama. Route-nya adalah `mahasiswa/edit/ID`, jadi harus berbentuk:
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+```php
+<a href="<?= base_url('mahasiswa/edit/' . $mhs['id']); ?>" class="btn btn-warning btn-sm">Edit</a>
+```
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+Supaya pesan hasil hapus tampil, tambahkan juga blok flash ini di atas tabel pada `index.php`:
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+```php
+<?php if (session()->getFlashdata('success')): ?>
+    <div class="alert alert-success"><?= session()->getFlashdata('success'); ?></div>
+<?php endif; ?>
+
+<?php if (session()->getFlashdata('errors')): ?>
+    <div class="alert alert-danger">
+        <?php foreach ((array) session()->getFlashdata('errors') as $error): ?>
+            <div><?= esc($error); ?></div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
+```
+
+## Hapus berhasil
+
+![Hapus berhasil 1](ss/hapusberhasil.png)
+
+![Hapus berhasil 2](ss/hapusberhasil2.png)
+
+## Agar edit di bagian email dan Angkatan berhasil
+
+`app/Models/MahasiswaModel.php`
+
+Pastikan seperti ini:
+
+```php
+protected $allowedFields = ['nim', 'nama', 'email', 'prodi', 'angkatan', 'ipk'];
+```
+
+## Berhasil diedit
+
+![Berhasil diedit](ss/editberhasil.png)
+![Berhasil diedit](ss/editberhasil2.png)

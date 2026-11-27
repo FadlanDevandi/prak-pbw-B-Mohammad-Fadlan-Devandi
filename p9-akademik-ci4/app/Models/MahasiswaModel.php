@@ -8,5 +8,16 @@ class MahasiswaModel extends Model
 {
     protected $table = 'mahasiswa';
     protected $primaryKey = 'id';
-    protected $allowedFields = ['nim', 'nama', 'email', 'prodi', 'ipk', 'angkatan'];
+
+    protected $allowedFields = [
+        'nim',
+        'nama',
+        'email',
+        'prodi',
+        'angkatan',
+        'ipk'
+    ];
+
+    // Database tidak menggunakan created_at dan updated_at
+    protected $useTimestamps = false;
 }
